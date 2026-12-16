@@ -1,5 +1,6 @@
 import { useState } from "react";
 import PresentAbsentRow from "./PresentAbsentRow.jsx";
+import StatusBadge from "./StatusBadge.jsx";
 import { apiCall } from "../api/api.js";
 
 function AttendanceHistory({ className, records, reload, showMessage }) {
@@ -61,89 +62,96 @@ function AttendanceHistory({ className, records, reload, showMessage }) {
 
   return (
     <div className="section">
-      <h3 className="section-title">Attendance History - {className}</h3>
+      <h2 className="section-title">Attendance History</h2>
+      <p className="section-subtitle">{className} ki pichli attendance</p>
 
-      {records.length === 0 && <p>No attendance records yet for this class.</p>}
+      {records.length === 0 && <p className="empty">No attendance records yet for this class.</p>}
 
-      {records.map((record) => {
-        const isEditingDate = editId === record._id && editType === "date";
-        const isEditingAttendance = editId === record._id && editType === "attendance";
+      <div className="space-y-4">
+        {records.map((record) => {
+          const isEditingDate = editId === record._id && editType === "date";
+          const isEditingAttendance = editId === record._id && editType === "attendance";
+          const present = record.records.filter((r) => r.status === "present").length;
 
-        return (
-          <div
-            key={record._id}
-            className={`mb-5 p-4 rounded bg-white border ${editId === record._id ? "border-2 border-primary" : "border-gray-300"}`}
-          >
-            {/* ---------- Upar: date + buttons ---------- */}
-            {isEditingDate ? (
-              <div className="flex flex-wrap items-center gap-2.5">
-                <label className="font-bold">Date:</label>
-                <input type="date" className="input w-auto! py-1.5" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
-                <button className="btn btn-sm btn-success" onClick={saveDate}>Save Date</button>
-                <button className="btn btn-sm btn-secondary" onClick={cancelEdit}>Cancel</button>
-              </div>
-            ) : (
-              <div className="flex flex-wrap justify-between items-center gap-2 mb-2.5">
-                <h4 className="font-bold">Date: {record.date}</h4>
-                {editId === null && (
-                  <div className="flex flex-wrap gap-1">
-                    <button className="btn btn-sm btn-primary" onClick={() => startEditDate(record)}>Edit Date</button>
-                    <button className="btn btn-sm btn-primary" onClick={() => startEditAttendance(record)}>Edit Attendance</button>
-                    <button className="btn btn-sm btn-danger" onClick={() => handleDelete(record)}>Delete</button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* ---------- Edit Attendance ---------- */}
-            {isEditingAttendance && (
-              <div>
-                <h4 className="font-bold my-2">Edit Attendance:</h4>
-                {record.records.map((r) =>
-                  r.studentId ? (
-                    <PresentAbsentRow
-                      key={r._id}
-                      label={`${r.studentId.name} (${r.studentId.rollNumber})`}
-                      status={editStatus[r.studentId._id]}
-                      onChange={(value) => setEditStatus({ ...editStatus, [r.studentId._id]: value })}
-                    />
-                  ) : null
-                )}
-                <div className="mt-4">
-                  <button className="btn btn-success" onClick={saveAttendance}>Save Changes</button>
-                  <button className="btn btn-secondary ml-2.5" onClick={cancelEdit}>Cancel</button>
+          return (
+            <div
+              key={record._id}
+              className={`rounded-xl border p-4 ${editId === record._id ? "border-primary ring-2 ring-primary/20" : "border-slate-200"}`}
+            >
+              {/* ---------- Upar: date + buttons ---------- */}
+              {isEditingDate ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <input type="date" className="input w-auto!" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
+                  <button className="btn btn-sm btn-primary" onClick={saveDate}>Save Date</button>
+                  <button className="btn btn-sm btn-secondary" onClick={cancelEdit}>Cancel</button>
                 </div>
-              </div>
-            )}
+              ) : (
+                <div className="flex flex-wrap justify-between items-center gap-3">
+                  <div>
+                    <h3 className="font-semibold text-slate-900">📅 {record.date}</h3>
+                    <p className="text-sm text-slate-500">
+                      {present} / {record.records.length} present
+                    </p>
+                  </div>
+                  {editId === null && (
+                    <div className="flex flex-wrap gap-1.5">
+                      <button className="btn btn-sm btn-secondary" onClick={() => startEditDate(record)}>Edit Date</button>
+                      <button className="btn btn-sm btn-secondary" onClick={() => startEditAttendance(record)}>Edit Attendance</button>
+                      <button className="btn btn-sm btn-ghost-danger" onClick={() => handleDelete(record)}>Delete</button>
+                    </div>
+                  )}
+                </div>
+              )}
 
-            {/* ---------- Normal table ---------- */}
-            {!isEditingDate && !isEditingAttendance && (
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse">
-                  <thead>
-                    <tr>
-                      <th className="th">Student</th>
-                      <th className="th">Roll Number</th>
-                      <th className="th">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {record.records.map((r) => (
-                      <tr key={r._id} className="hover:bg-gray-100">
-                        <td className="td">{r.studentId ? r.studentId.name : "Unknown"}</td>
-                        <td className="td">{r.studentId ? r.studentId.rollNumber : "-"}</td>
-                        <td className={`td font-bold ${r.status === "present" ? "text-success" : "text-danger"}`}>
-                          {r.status.toUpperCase()}
-                        </td>
+              {/* ---------- Edit Attendance ---------- */}
+              {isEditingAttendance && (
+                <div className="mt-4">
+                  <div className="rounded-lg border border-slate-200 px-4">
+                    {record.records.map((r) =>
+                      r.studentId ? (
+                        <PresentAbsentRow
+                          key={r._id}
+                          label={`${r.studentId.name} (${r.studentId.rollNumber})`}
+                          status={editStatus[r.studentId._id]}
+                          onChange={(value) => setEditStatus({ ...editStatus, [r.studentId._id]: value })}
+                        />
+                      ) : null
+                    )}
+                  </div>
+                  <div className="flex gap-2 mt-4">
+                    <button className="btn btn-primary" onClick={saveAttendance}>Save Changes</button>
+                    <button className="btn btn-secondary" onClick={cancelEdit}>Cancel</button>
+                  </div>
+                </div>
+              )}
+
+              {/* ---------- Normal table ---------- */}
+              {!isEditingDate && !isEditingAttendance && (
+                <div className="table-wrap mt-4">
+                  <table className="w-full border-collapse">
+                    <thead>
+                      <tr>
+                        <th className="th">Student</th>
+                        <th className="th">Roll No.</th>
+                        <th className="th">Status</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        );
-      })}
+                    </thead>
+                    <tbody>
+                      {record.records.map((r) => (
+                        <tr key={r._id} className="hover:bg-slate-50">
+                          <td className="td font-medium text-slate-900">{r.studentId ? r.studentId.name : "Unknown"}</td>
+                          <td className="td text-slate-600">{r.studentId ? r.studentId.rollNumber : "-"}</td>
+                          <td className="td"><StatusBadge status={r.status} /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

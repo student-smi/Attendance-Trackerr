@@ -73,86 +73,91 @@ function ClassManagement() {
   }
 
   return (
-    <Card title="Class Management">
+    <Card title="Class Management" subtitle="Create and manage classes / sections">
       <Message text={message.text} type={message.type} />
 
-      {/* ---------- Create New Class ---------- */}
-      <div className="section">
-        <h3 className="section-title">Create New Class</h3>
-        <form onSubmit={handleCreate}>
-          <div className="mb-4">
-            <label className="label">Class Name: *</label>
-            <input
-              type="text"
-              className="input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g., Class 10A, BSc CS 2024"
-            />
-          </div>
-          <div className="mb-4">
-            <label className="label">Description (Optional):</label>
-            <input
-              type="text"
-              className="input"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g., Science Section, Morning Batch"
-            />
-          </div>
-          <button type="submit" className="btn btn-success">Create Class</button>
-        </form>
-      </div>
-
-      {/* ---------- All Classes ---------- */}
-      <div className="section">
-        <h3 className="section-title">All Classes ({classes.length})</h3>
-
-        {classes.length === 0 ? (
-          <p>No classes created yet.</p>
-        ) : (
-          <div className="grid gap-5 grid-cols-1 sm:grid-cols-2">
-            {classes.map((c) => (
-              <div
-                key={c._id}
-                className="bg-white border border-gray-300 rounded-lg p-5 transition hover:shadow-lg hover:-translate-y-0.5"
-              >
-                {editId === c._id ? (
-                  <div>
-                    <div className="mb-2.5">
-                      <label className="label">Class Name:</label>
-                      <input className="input" value={editName} onChange={(e) => setEditName(e.target.value)} />
-                    </div>
-                    <div className="mb-2.5">
-                      <label className="label">Description:</label>
-                      <input className="input" value={editDescription} onChange={(e) => setEditDescription(e.target.value)} />
-                    </div>
-                    <div className="flex gap-2.5 mt-4">
-                      <button className="btn btn-sm btn-success flex-1" onClick={() => handleSave(c._id)}>Save</button>
-                      <button className="btn btn-sm btn-secondary flex-1" onClick={() => setEditId(null)}>Cancel</button>
-                    </div>
-                  </div>
-                ) : (
-                  <div>
-                    <h4 className="font-bold text-navy mb-1">{c.name}</h4>
-                    <span className="bg-primary text-white text-xs font-bold rounded-full px-2.5 py-0.5">
-                      {c.studentCount} students
-                    </span>
-                    {c.description && <p className="text-gray-500 text-sm italic my-2.5">{c.description}</p>}
-                    <div className="flex gap-2.5 mt-4">
-                      <button className="btn btn-sm btn-primary flex-1" onClick={() => startEdit(c)} disabled={editId !== null}>
-                        Edit
-                      </button>
-                      <button className="btn btn-sm btn-danger flex-1" onClick={() => handleDelete(c)} disabled={editId !== null}>
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                )}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* ---------- Create New Class ---------- */}
+        <div className="lg:col-span-1">
+          <div className="section lg:sticky lg:top-24">
+            <h2 className="section-title">Create New Class</h2>
+            <p className="section-subtitle">Add a class or section</p>
+            <form onSubmit={handleCreate} className="space-y-4">
+              <div>
+                <label className="label">Class Name *</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g., Class 10A, BSc CS 2024"
+                />
               </div>
-            ))}
+              <div>
+                <label className="label">Description (Optional)</label>
+                <input
+                  type="text"
+                  className="input"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="e.g., Science Section, Morning Batch"
+                />
+              </div>
+              <button type="submit" className="btn btn-primary w-full">+ Create Class</button>
+            </form>
           </div>
-        )}
+        </div>
+
+        {/* ---------- All Classes ---------- */}
+        <div className="lg:col-span-2">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="section-title">All Classes</h2>
+            <span className="badge bg-slate-100 text-slate-600">{classes.length} total</span>
+          </div>
+
+          {classes.length === 0 ? (
+            <p className="empty">No classes created yet. Create your first class.</p>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {classes.map((c) => (
+                <div key={c._id} className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm transition hover:shadow-md">
+                  {editId === c._id ? (
+                    <div className="space-y-3">
+                      <div>
+                        <label className="label">Class Name</label>
+                        <input className="input" value={editName} onChange={(e) => setEditName(e.target.value)} />
+                      </div>
+                      <div>
+                        <label className="label">Description</label>
+                        <input className="input" value={editDescription} onChange={(e) => setEditDescription(e.target.value)} />
+                      </div>
+                      <div className="flex gap-2 pt-1">
+                        <button className="btn btn-sm btn-primary flex-1" onClick={() => handleSave(c._id)}>Save</button>
+                        <button className="btn btn-sm btn-secondary flex-1" onClick={() => setEditId(null)}>Cancel</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-semibold text-slate-900">{c.name}</h3>
+                        <span className="badge bg-primary/10 text-primary shrink-0">{c.studentCount} students</span>
+                      </div>
+                      <p className="text-sm text-slate-500 mt-1 min-h-5">{c.description}</p>
+                      <div className="flex gap-2 mt-4">
+                        <button className="btn btn-sm btn-secondary flex-1" onClick={() => startEdit(c)} disabled={editId !== null}>
+                          Edit
+                        </button>
+                        <button className="btn btn-sm btn-ghost-danger flex-1" onClick={() => handleDelete(c)} disabled={editId !== null}>
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </Card>
   );

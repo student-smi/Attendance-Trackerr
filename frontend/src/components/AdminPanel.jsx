@@ -48,29 +48,41 @@ function AdminPanel() {
   const className = selected ? selected.name : "";
 
   return (
-    <Card title="Admin Panel">
+    <Card title="Admin Panel" subtitle="Manage students and attendance">
       <Message text={message.text} type={message.type} />
 
       {/* ---------- Select Class ---------- */}
-      <div className="section">
-        <h3 className="section-title">Select Class</h3>
+      <div className="section flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="sm:flex-1">
+          <h2 className="section-title">Current Class</h2>
+          <p className="text-sm text-slate-500">Sab kaam isi class ke liye hoga</p>
+        </div>
         {classes.length === 0 ? (
-          <p>No classes available. Please create a class first in Class Management.</p>
+          <p className="text-sm text-danger">No classes available. Please create a class first in Classes.</p>
         ) : (
-          <div>
-            <label className="label">Current Class:</label>
-            <select className="input" value={classId} onChange={(e) => setClassId(e.target.value)}>
-              <option value="">-- Select Class --</option>
-              {classes.map((c) => (
-                <option key={c._id} value={c._id}>{c.name}</option>
-              ))}
-            </select>
-          </div>
+          <select className="input sm:w-64" value={classId} onChange={(e) => setClassId(e.target.value)}>
+            <option value="">-- Select Class --</option>
+            {classes.map((c) => (
+              <option key={c._id} value={c._id}>{c.name}</option>
+            ))}
+          </select>
         )}
       </div>
 
       {classId ? (
         <>
+          {/* Chhote numbers */}
+          <div className="grid grid-cols-2 gap-4 mb-6">
+            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+              <p className="text-sm text-slate-500">Students</p>
+              <p className="text-2xl font-bold text-slate-900">{students.length}</p>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+              <p className="text-sm text-slate-500">Days Recorded</p>
+              <p className="text-2xl font-bold text-slate-900">{records.length}</p>
+            </div>
+          </div>
+
           <StudentSection
             classId={classId}
             className={className}
@@ -92,7 +104,7 @@ function AdminPanel() {
           />
         </>
       ) : (
-        classes.length > 0 && <p className="text-center">Please select a class first.</p>
+        classes.length > 0 && <p className="empty">Please select a class first.</p>
       )}
     </Card>
   );

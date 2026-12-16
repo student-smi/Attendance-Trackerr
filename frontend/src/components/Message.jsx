@@ -1,13 +1,21 @@
-// Hara (success) ya laal (error) message box
+// Neeche right kone me aane wala message (toast).
+// Page kahin bhi scroll ho, message hamesha dikhega.
 function Message({ text, type }) {
   if (!text) return null;
 
   const color =
     type === "success"
-      ? "bg-green-100 border-green-200 text-green-800"
-      : "bg-red-100 border-red-200 text-red-800";
+      ? "bg-emerald-600 text-white"
+      : "bg-rose-600 text-white";
 
-  return <div className={`border rounded p-2.5 mb-4 text-center ${color}`}>{text}</div>;
+  return (
+    <div className="fixed bottom-4 right-4 left-4 sm:left-auto z-20">
+      <div className={`rounded-lg px-4 py-3 text-sm font-medium shadow-lg ${color}`}>
+        {type === "success" ? "✓ " : "⚠ "}
+        {text}
+      </div>
+    </div>
+  );
 }
 
 export default Message;

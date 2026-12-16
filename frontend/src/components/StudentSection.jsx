@@ -48,82 +48,76 @@ function StudentSection({ classId, className, students, reload, showMessage }) {
   }
 
   return (
-    <>
-      {/* ---------- Add New Student ---------- */}
-      <div className="section">
-        <h3 className="section-title">Add New Student</h3>
-        <form onSubmit={handleAdd}>
-          <div className="mb-4">
-            <label className="label">Student Name:</label>
-            <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter student name" />
-          </div>
-          <div className="mb-4">
-            <label className="label">Roll Number:</label>
-            <input className="input" value={rollNumber} onChange={(e) => setRollNumber(e.target.value)} placeholder="Enter roll number" />
-          </div>
-          <button type="submit" className="btn btn-success">Add Student</button>
-        </form>
-      </div>
+    <div className="section">
+      <h2 className="section-title">Students</h2>
+      <p className="section-subtitle">{className} ke students add aur manage karo</p>
+
+      {/* ---------- Add New Student (ek line me form) ---------- */}
+      <form onSubmit={handleAdd} className="grid gap-3 sm:grid-cols-[1fr_180px_auto] sm:items-end mb-6">
+        <div>
+          <label className="label">Student Name</label>
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter student name" />
+        </div>
+        <div>
+          <label className="label">Roll Number</label>
+          <input className="input" value={rollNumber} onChange={(e) => setRollNumber(e.target.value)} placeholder="Enter roll number" />
+        </div>
+        <button type="submit" className="btn btn-primary">+ Add Student</button>
+      </form>
 
       {/* ---------- Students List ---------- */}
-      <div className="section">
-        <h3 className="section-title">
-          Students List - {className} ({students.length})
-        </h3>
+      {students.length === 0 ? (
+        <p className="empty">No students added yet in this class.</p>
+      ) : (
+        <div className="table-wrap">
+          <table className="w-full border-collapse">
+            <thead>
+              <tr>
+                <th className="th w-16">#</th>
+                <th className="th">Name</th>
+                <th className="th">Roll No.</th>
+                <th className="th text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {students.map((s, index) => (
+                <tr key={s._id} className="hover:bg-slate-50">
+                  <td className="td text-slate-400">{index + 1}</td>
 
-        {students.length === 0 ? (
-          <p>No students added yet in this class.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr>
-                  <th className="th">Sr. No.</th>
-                  <th className="th">Name</th>
-                  <th className="th">Roll Number</th>
-                  <th className="th">Actions</th>
+                  {editId === s._id ? (
+                    <>
+                      <td className="td">
+                        <input className="input" value={editName} onChange={(e) => setEditName(e.target.value)} />
+                      </td>
+                      <td className="td">
+                        <input className="input" value={editRoll} onChange={(e) => setEditRoll(e.target.value)} />
+                      </td>
+                      <td className="td text-right whitespace-nowrap">
+                        <button className="btn btn-sm btn-primary mr-1" onClick={handleSave}>Save</button>
+                        <button className="btn btn-sm btn-secondary" onClick={() => setEditId(null)}>Cancel</button>
+                      </td>
+                    </>
+                  ) : (
+                    <>
+                      <td className="td font-medium text-slate-900">{s.name}</td>
+                      <td className="td text-slate-600">{s.rollNumber}</td>
+                      <td className="td text-right whitespace-nowrap">
+                        <button className="btn btn-sm btn-secondary mr-1" onClick={() => startEdit(s)} disabled={editId !== null}>
+                          Edit
+                        </button>
+                        <button className="btn btn-sm btn-ghost-danger" onClick={() => handleDelete(s)} disabled={editId !== null}>
+                          Delete
+                        </button>
+                      </td>
+                    </>
+                  )}
                 </tr>
-              </thead>
-              <tbody>
-                {students.map((s, index) => (
-                  <tr key={s._id} className="hover:bg-gray-100">
-                    <td className="td">{index + 1}</td>
-
-                    {editId === s._id ? (
-                      <>
-                        <td className="td">
-                          <input className="input" value={editName} onChange={(e) => setEditName(e.target.value)} />
-                        </td>
-                        <td className="td">
-                          <input className="input" value={editRoll} onChange={(e) => setEditRoll(e.target.value)} />
-                        </td>
-                        <td className="td whitespace-nowrap">
-                          <button className="btn btn-sm btn-success mr-1" onClick={handleSave}>Save</button>
-                          <button className="btn btn-sm btn-secondary" onClick={() => setEditId(null)}>Cancel</button>
-                        </td>
-                      </>
-                    ) : (
-                      <>
-                        <td className="td">{s.name}</td>
-                        <td className="td">{s.rollNumber}</td>
-                        <td className="td whitespace-nowrap">
-                          <button className="btn btn-sm btn-primary mr-1" onClick={() => startEdit(s)} disabled={editId !== null}>
-                            Edit
-                          </button>
-                          <button className="btn btn-sm btn-danger" onClick={() => handleDelete(s)} disabled={editId !== null}>
-                            Delete
-                          </button>
-                        </td>
-                      </>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-    </>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
   );
 }
 

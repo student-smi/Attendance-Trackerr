@@ -17,18 +17,18 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f5f5] text-[#333]">
-      <div className="max-w-4xl mx-auto p-4 sm:p-5">
-        <Navbar openPage={openPage} />
+    <div className="min-h-screen">
+      <Navbar page={page} openPage={openPage} />
 
-        {page === "home" && <Home />}
+      <main className="max-w-5xl mx-auto px-4 py-8">
+        {page === "home" && <Home openPage={openPage} />}
         {page === "class" && <ClassManagement />}
         {page === "admin" && !isAdmin && (
           <AdminLogin onLogin={() => setIsAdmin(true)} onCancel={() => setPage("home")} />
         )}
         {page === "admin" && isAdmin && <AdminPanel />}
         {page === "student" && <StudentView />}
-      </div>
+      </main>
     </div>
   );
 }
