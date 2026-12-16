@@ -17,7 +17,14 @@ app.use("/api/student", studentRoutes)
 app.use("/api/attendance", attendanceRoutes)
 app.use("/api/admin", adminRoutes)
 
-app.listen(3000, () => {
-    console.log("server is running on http://localhost:3000")
-    dbconnection()
-})
+dbconnection()
+
+// Apne computer pe server chalao. Vercel pe iski zarurat nahi, Vercel khud chalata hai.
+if (!process.env.VERCEL) {
+    app.listen(3000, () => {
+        console.log("server is running on http://localhost:3000")
+    })
+}
+
+// Vercel ke liye app export karo (api/index.js isko use karta hai)
+module.exports = app

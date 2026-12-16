@@ -2,7 +2,9 @@ const mongoose = require("mongoose")
 
 const dbconnection = async () => {
     try {
-        await mongoose.connect("mongodb://127.0.0.1:27017/attendancedb")
+        // Vercel pe MONGO_URL (MongoDB Atlas) use hoga, computer pe local MongoDB
+        const url = process.env.MONGO_URL || "mongodb://127.0.0.1:27017/attendancedb"
+        await mongoose.connect(url)
         console.log("db connected")
     } catch (error) {
         console.log("db connection error: " + error)
